@@ -51,6 +51,7 @@ async def seed_demo_data(db: AsyncSession) -> None:
             terms_and_conditions="1. Return machines in clean working condition.\n2. Late returns incur daily charges.",
         )
     )
+    await db.flush()
 
     db.add(RentalPricingRule(id="rule-1", shop_id=DEMO_SHOP_ID))
     db.add(ApplicationSetting(id="set-1", shop_id=DEMO_SHOP_ID))
@@ -66,6 +67,7 @@ async def seed_demo_data(db: AsyncSession) -> None:
         Category(id="cat-8", shop_id=DEMO_SHOP_ID, name_en="Generator", name_ta="ஜெனரேட்டர்", code_prefix="GEN"),
     ]
     db.add_all(categories)
+    await db.flush()
 
     def m(idx: int, cid: str, cname: str, code: str, ne: str, nt: str, brand: str, daily: int, dep: int, st: str = "available") -> Machine:
         return Machine(
@@ -122,6 +124,7 @@ async def seed_demo_data(db: AsyncSession) -> None:
         m(30, "cat-7", "Welding Machine", "WLD-003", "Arc Inverter Welding 250A", "வெல்டிங் மெஷின் 250A", "Rilon", 450, 1500, "rented"),
     ]
     db.add_all(machines)
+    await db.flush()
 
     db.add_all([
         SparePart(id="sp-1", shop_id=DEMO_SHOP_ID, sku="SP-CB-01", name_en="Bosch Carbon Brush Set", name_ta="கார்பன் பிரஷ்", category="Spare Part", quantity=3, min_stock_threshold=10, unit="pairs", unit_price_paise=18000),
@@ -150,6 +153,7 @@ async def seed_demo_data(db: AsyncSession) -> None:
         ], start=1)
     ]
     db.add_all(customers)
+    await db.flush()
 
     # 5 Overdue + 7 Active Rentals
     rental_specs = [
@@ -200,6 +204,7 @@ async def seed_demo_data(db: AsyncSession) -> None:
             ],
         )
         db.add(rental)
+    await db.flush()
 
     db.add_all([
         Payment(id="p-1", shop_id=DEMO_SHOP_ID, rental_id="r-10", customer_id="c-10", customer_name="Dinesh Kumar", rental_number="RNT-2026-00010", amount_paise=50000, payment_type="advance", payment_method="upi", paid_at=_days_ago(0)),

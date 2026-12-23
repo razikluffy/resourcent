@@ -5,12 +5,58 @@ import { useRouter } from 'next/navigation';
 import { Wrench, ShieldCheck, User } from 'lucide-react';
 import { Button, Card, Input } from '@/components/ui/primitives';
 import { useApp } from '@/components/providers/AppProvider';
+import { createClient } from '@/lib/supabase/client';
 
 export default function LoginPage() {
   const router = useRouter();
   const { setRole } = useApp();
-  const [email, setEmail] = useState('owner@srimurugantools.in');
-  const [password, setPassword] = useState('••••••••');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isSignUp, setIsSignUp] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const supabase = createClient();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setInfo(null);
+
+    if (!supabase) {
+      setRole('owner');
+      router.push('/');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      if (isSignUp) {
+        const { error: signUpErr } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { role: 'owner', full_name: email.split('@')[0] },
+          },
+        });
+        if (signUpErr) throw signUpErr;
+        setInfo('Account created! Check your email to confirm, or sign in if auto-confirmed.');
+        setIsSignUp(false);
+      } else {
+        const { error: signInErr } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+        if (signInErr) throw signInErr;
+        router.push('/');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Authentication failed');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleDemoLogin = (role: 'owner' | 'staff') => {
     setRole(role);
@@ -28,44 +74,67 @@ export default function LoginPage() {
           <p className="text-sm text-slate-500">Sri Murugan Power Tools & Rentals</p>
         </div>
 
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleDemoLogin('owner');
-          }}
-          className="space-y-4"
-        >
+        {error && (
+          <div className="rounded-xl bg-red-50 p-3 text-xs font-semibold text-red-700">
+            {error}
+          </div>
+        )}
+        {info && (
+          <div className="rounded-xl bg-emerald-50 p-3 text-xs font-semibold text-emerald-700">
+            {info}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-600">Email / Phone</label>
-            <Input value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <label className="mb-1 block text-xs font-semibold text-slate-600">Email</label>
+            <Input
+              type="email"
+              placeholder="owner@srimurugantools.in"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
           </div>
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-600">Password</label>
             <Input
               type="password"
+              placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
           </div>
-          <Button type="submit" className="w-full">
-            Sign In
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading ? 'Please wait...' : isSignUp ? 'Create Account' : 'Sign In'}
           </Button>
+          {supabase && (
+            <button
+              type="button"
+              onClick={() => setIsSignUp(!isSignUp)}
+              className="w-full text-center text-xs font-semibold text-teal-600 hover:underline"
+            >
+              {isSignUp ? 'Already have an account? Sign In' : 'Need an account? Sign Up'}
+            </button>
+          )}
         </form>
 
-        <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
-          <p className="mb-2.5 text-center text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Quick Demo Access
-          </p>
-          <div className="grid grid-cols-2 gap-2.5">
-            <Button variant="secondary" onClick={() => handleDemoLogin('owner')}>
-              <ShieldCheck className="h-4 w-4" /> Owner
-            </Button>
-            <Button variant="outline" onClick={() => handleDemoLogin('staff')}>
-              <User className="h-4 w-4" /> Staff
-            </Button>
+        {!supabase && (
+          <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
+            <p className="mb-2.5 text-center text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Quick Demo Access
+            </p>
+            <div className="grid grid-cols-2 gap-2.5">
+              <Button variant="secondary" onClick={() => handleDemoLogin('owner')}>
+                <ShieldCheck className="h-4 w-4" /> Owner
+              </Button>
+              <Button variant="outline" onClick={() => handleDemoLogin('staff')}>
+                <User className="h-4 w-4" /> Staff
+              </Button>
+            </div>
           </div>
-        </div>
+        )}
       </Card>
     </div>
   );

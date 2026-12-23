@@ -48,6 +48,13 @@ function RentalsContent() {
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'upi' | 'bank_transfer' | 'credit'>('cash');
   const [notes, setNotes] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [quickAddCust, setQuickAddCust] = useState(false);
+  const [newCust, setNewCust] = useState({
+    full_name: '',
+    phone: '',
+    village_or_city: '',
+    company_name: '',
+  });
 
   const loadData = useCallback(() => {
     const params = new URLSearchParams();
@@ -227,18 +234,77 @@ function RentalsContent() {
 
             {step === 1 && (
               <div className="space-y-3">
-                <label className="block text-sm font-semibold">Step 1: Select Customer</label>
-                <Select
-                  value={selectedCustomerId}
-                  onChange={(e) => setSelectedCustomerId(e.target.value)}
-                >
-                  <option value="">-- Choose Customer --</option>
-                  {customers.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.full_name} ({c.phone}) — {c.village_or_city}
-                    </option>
-                  ))}
-                </Select>
+                <div className="flex items-center justify-between">
+                  <label className="block text-sm font-semibold">Step 1: Select or Add Customer</label>
+                  <button
+                    type="button"
+                    onClick={() => setQuickAddCust(!quickAddCust)}
+                    className="text-xs font-semibold text-teal-600 hover:underline"
+                  >
+                    {quickAddCust ? 'Select Existing' : '+ New Customer'}
+                  </button>
+                </div>
+
+                {quickAddCust ? (
+                  <div className="space-y-2.5 rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+                    <Input
+                      placeholder="Full Name *"
+                      value={newCust.full_name}
+                      onChange={(e) => setNewCust({ ...newCust, full_name: e.target.value })}
+                    />
+                    <Input
+                      placeholder="Mobile Number *"
+                      value={newCust.phone}
+                      onChange={(e) => setNewCust({ ...newCust, phone: e.target.value })}
+                    />
+                    <Input
+                      placeholder="Village / City"
+                      value={newCust.village_or_city}
+                      onChange={(e) => setNewCust({ ...newCust, village_or_city: e.target.value })}
+                    />
+                    <Input
+                      placeholder="Company / Contractor Name"
+                      value={newCust.company_name}
+                      onChange={(e) => setNewCust({ ...newCust, company_name: e.target.value })}
+                    />
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      disabled={!newCust.full_name || !newCust.phone}
+                      onClick={async () => {
+                        setError(null);
+                        try {
+                          const res = await apiFetch<{ customer: Customer }>('/api/v1/customers', {
+                            method: 'POST',
+                            body: JSON.stringify(newCust),
+                          });
+                          setCustomers((prev) => [res.customer, ...prev]);
+                          setSelectedCustomerId(res.customer.id);
+                          setQuickAddCust(false);
+                          setNewCust({ full_name: '', phone: '', village_or_city: '', company_name: '' });
+                        } catch (err) {
+                          setError(err instanceof Error ? err.message : 'Failed to add customer');
+                        }
+                      }}
+                    >
+                      Save & Select Customer
+                    </Button>
+                  </div>
+                ) : (
+                  <Select
+                    value={selectedCustomerId}
+                    onChange={(e) => setSelectedCustomerId(e.target.value)}
+                  >
+                    <option value="">-- Choose Customer --</option>
+                    {customers.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.full_name} ({c.phone}) — {c.village_or_city}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+
                 <div className="flex justify-end pt-3">
                   <Button
                     variant="secondary"

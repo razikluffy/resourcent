@@ -45,6 +45,23 @@ async def update_settings(
     user: CurrentUser = Depends(require_owner),
     db: AsyncSession = Depends(get_db),
 ):
+    if "shop" in payload and isinstance(payload["shop"], dict):
+        shop = await db.scalar(select(Shop).where(Shop.id == user.shop_id))
+        if shop:
+            for k in (
+                "name",
+                "name_ta",
+                "owner_name",
+                "phone",
+                "alternate_phone",
+                "address",
+                "city",
+                "state",
+                "gst_number",
+                "terms_and_conditions",
+            ):
+                if k in payload["shop"]:
+                    setattr(shop, k, payload["shop"][k])
     if "pricing_rules" in payload:
         rules = await db.scalar(
             select(RentalPricingRule).where(RentalPricingRule.shop_id == user.shop_id)

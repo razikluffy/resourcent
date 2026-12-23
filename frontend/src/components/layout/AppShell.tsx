@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -26,7 +26,8 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/components/providers/AppProvider';
 import { AiAssistantPanel } from '@/components/ai/AiAssistantPanel';
-import type { Language, UserRole } from '@/types/database';
+import { apiFetch } from '@/services/api';
+import type { Language, Shop, UserRole } from '@/types/database';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -43,9 +44,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     can,
     aiDrawerOpen,
     setAiDrawerOpen,
+    refreshKey,
   } = useApp();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [shopName, setShopName] = useState('Sri Murugan Power Tools');
+
+  useEffect(() => {
+    apiFetch<{ shop?: Shop }>('/api/v1/settings')
+      .then((d) => {
+        if (d.shop?.name) setShopName(d.shop.name);
+      })
+      .catch(() => {});
+  }, [refreshKey]);
 
   const navItems = [
     { href: '/', label: t.nav.dashboard, icon: LayoutDashboard, show: true },
@@ -78,7 +89,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="min-w-0">
             <h1 className="truncate text-base font-bold tracking-tight">{t.appName}</h1>
-            <p className="truncate text-[11px] text-teal-200/80">Sri Murugan Power Tools</p>
+            <p className="truncate text-[11px] text-teal-200/80">{shopName}</p>
           </div>
         </div>
 

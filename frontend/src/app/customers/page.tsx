@@ -23,9 +23,11 @@ function CustomersContent() {
   const [form, setForm] = useState({
     full_name: '',
     phone: '',
+    alternate_phone: '',
     village_or_city: '',
     company_name: '',
     address: '',
+    notes: '',
   });
 
   const loadCustomers = useCallback(() => {
@@ -49,7 +51,7 @@ function CustomersContent() {
         body: JSON.stringify(form),
       });
       setShowAdd(false);
-      setForm({ full_name: '', phone: '', village_or_city: '', company_name: '', address: '' });
+      setForm({ full_name: '', phone: '', alternate_phone: '', village_or_city: '', company_name: '', address: '', notes: '' });
       triggerRefresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to add customer');
@@ -153,13 +155,30 @@ function CustomersContent() {
                   required
                 />
               </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold">Mobile Number *</label>
+                  <Input
+                    value={form.phone}
+                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                    placeholder="9842210099"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold">Alternate Mobile</label>
+                  <Input
+                    value={form.alternate_phone}
+                    onChange={(e) => setForm({ ...form, alternate_phone: e.target.value })}
+                    placeholder="Optional"
+                  />
+                </div>
+              </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold">Mobile Number *</label>
+                <label className="mb-1 block text-xs font-semibold">Address</label>
                 <Input
-                  value={form.phone}
-                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  placeholder="9842210099"
-                  required
+                  value={form.address}
+                  onChange={(e) => setForm({ ...form, address: e.target.value })}
                 />
               </div>
               <div>
@@ -174,6 +193,13 @@ function CustomersContent() {
                 <Input
                   value={form.company_name}
                   onChange={(e) => setForm({ ...form, company_name: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold">Notes</label>
+                <Input
+                  value={form.notes}
+                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">

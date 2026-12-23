@@ -13,14 +13,17 @@ export async function apiFetch<T = unknown>(
     headers.set('Content-Type', 'application/json');
   }
 
-  // Attach Supabase Access Token if configured, otherwise attach Demo Role header
+  let hasBearer = false;
   const supabase = createClient();
   if (supabase) {
     const { data } = await supabase.auth.getSession();
     if (data.session?.access_token) {
       headers.set('Authorization', `Bearer ${data.session.access_token}`);
+      hasBearer = true;
     }
-  } else {
+  }
+
+  if (!hasBearer) {
     const role = useAppStore.getState().role;
     headers.set('X-Demo-Role', role);
   }
@@ -29,6 +32,11 @@ export async function apiFetch<T = unknown>(
     ...options,
     headers,
   });
+
+  if (res.status === 401 && typeof window !== 'undefined' && window.location.pathname !== '/login') {
+    window.location.href = '/login';
+    throw new Error('Authentication required. Redirecting to login...');
+  }
 
   if (!res.ok) {
     const errBody = await res.json().catch(() => ({}));

@@ -9,7 +9,7 @@ import { apiFetch } from '@/services/api';
 import type { ApplicationSettings, AuditLog, RentalPricingRules, Shop } from '@/types/database';
 
 export default function SettingsPage() {
-  const { can, t } = useApp();
+  const { can, t, triggerRefresh } = useApp();
   const [shop, setShop] = useState<Shop | null>(null);
   const [rules, setRules] = useState<RentalPricingRules | null>(null);
   const [settings, setSettings] = useState<ApplicationSettings | null>(null);
@@ -33,8 +33,9 @@ export default function SettingsPage() {
   const handleSave = async () => {
     await apiFetch('/api/v1/settings', {
       method: 'PATCH',
-      body: JSON.stringify({ pricing_rules: rules, settings }),
+      body: JSON.stringify({ shop, pricing_rules: rules, settings }),
     });
+    triggerRefresh();
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
   };
@@ -78,6 +79,60 @@ export default function SettingsPage() {
             )}
           </div>
         </div>
+
+        <Card className="space-y-3 p-5">
+          <h2 className="text-sm font-bold">Shop & Owner Profile</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div>
+              <label className="text-xs text-slate-500">Shop Name (English)</label>
+              <Input
+                disabled={!isOwner}
+                value={shop.name}
+                onChange={(e) => setShop({ ...shop, name: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="text-xs text-slate-500">Shop Name (Tamil)</label>
+              <Input
+                disabled={!isOwner}
+                value={shop.name_ta || ''}
+                onChange={(e) => setShop({ ...shop, name_ta: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="text-xs text-slate-500">Owner Name</label>
+              <Input
+                disabled={!isOwner}
+                value={shop.owner_name}
+                onChange={(e) => setShop({ ...shop, owner_name: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="text-xs text-slate-500">Phone</label>
+              <Input
+                disabled={!isOwner}
+                value={shop.phone}
+                onChange={(e) => setShop({ ...shop, phone: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="text-xs text-slate-500">City</label>
+              <Input
+                disabled={!isOwner}
+                value={shop.city}
+                onChange={(e) => setShop({ ...shop, city: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="text-xs text-slate-500">Address</label>
+              <Input
+                disabled={!isOwner}
+                value={shop.address}
+                onChange={(e) => setShop({ ...shop, address: e.target.value })}
+              />
+            </div>
+          </div>
+        </Card>
 
         <div className="grid gap-4 lg:grid-cols-2">
           <Card className="space-y-3 p-5">

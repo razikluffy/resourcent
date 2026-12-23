@@ -128,6 +128,7 @@ npm run build
 
 ## Documentation
 
+- [API Reference](docs/API.md)
 - [Setup Guide](docs/SETUP.md)
 - [Database Schema](docs/DATABASE.md)
 - [AI Architecture](docs/AI_ARCHITECTURE.md)
