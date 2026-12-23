@@ -1,0 +1,17 @@
+{
+  "appName": "ToolMate AI",
+  "tagline": "Power Tools Rental & Inventory",
+  "nav": {
+    "dashboard": "Dashboard",
+    "inventory": "Inventory",
+    "rentals": "Rentals",
+    "returns": "Returns",
+    "customers": "Customers",
+    "overdue": "Overdue",
+    "payments": "Payments",
+    "maintenance": "Maintenance",
+    "reports": "Reports",
+    "assistant": "AI Assistant",
+    "settings": "Settings"
+  }
+}

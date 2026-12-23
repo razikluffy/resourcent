@@ -1,0 +1,22 @@
+{
+  "name": "ToolMate AI — Power Tools Rental",
+  "short_name": "ToolMate AI",
+  "description": "Mobile-first Power Tools Rental & Inventory Management PWA for Tamil Nadu shops",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0F2942",
+  "theme_color": "#0F2942",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
